@@ -1,0 +1,43 @@
+---
+title: "Test ciecl: typos_descripcion"
+format: html
+execute:
+  warning: false
+---
+
+```{r setup}
+rm(list = ls()); gc()
+library(data.table)
+library(ciecl)
+```
+
+## typos_descripcion
+
+Descripciones con errores tipograficos
+
+```{r cargar}
+dt <- fread("../data/output/09_typos_descripcion.csv")
+cat("Filas:", nrow(dt), "| Cols:", ncol(dt))
+```
+
+```{r muestra}
+head(dt, 10)
+```
+
+```{r tipos_error}
+table(dt$tipo_error)
+```
+
+```{r test_ciecl}
+muestra <- dt$codigo_cie10[1:3]
+muestra <- muestra[!is.na(muestra) & nchar(trimws(muestra)) > 0]
+if (length(muestra) > 0) {
+  result <- cie_search(muestra[1])
+  if (nrow(result) > 0) print(head(result[, c("codigo", "descripcion")], 3))
+}
+```
+
+```{r limpiar}
+rm(list = ls()); gc()
+```
+

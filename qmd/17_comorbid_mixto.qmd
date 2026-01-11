@@ -1,0 +1,49 @@
+---
+title: "Test ciecl: Comorbilidades Edge Cases"
+format: html
+execute:
+  warning: false
+---
+
+```{r setup}
+rm(list = ls()); gc()
+library(ciecl)
+```
+
+## Edge Cases Comorbilidades
+
+Base mixta: 200 pacientes con NAs, codigos invalidos, y casos limite.
+
+```{r cargar}
+df <- read.csv("../data/output/17_comorbid_mixto.csv")
+cat("Filas:", nrow(df), "| Pacientes:", length(unique(df$id)))
+```
+
+```{r muestra_na}
+cat("Filas con NA:", sum(is.na(df$diag)))
+head(df[is.na(df$diag) | df$diag == "", ], 10)
+```
+
+```{r test_charlson}
+result <- tryCatch({
+  cie_comorbid(df, id = "id", code = "diag", map = "charlson")
+}, error = function(e) {
+  cat("Error:", e$message, "\n")
+  NULL
+})
+
+if (!is.null(result)) {
+  cat("Pacientes procesados:", nrow(result), "\n")
+  cat("Score - Min:", min(result$score_charlson), "Max:", max(result$score_charlson))
+}
+```
+
+```{r validacion}
+# Verificar que NAs e invalidos no rompen el calculo
+cat("\nPacientes con score 0 (sin comorbilidades validas):", sum(result$score_charlson == 0))
+cat("\nPacientes con score > 0:", sum(result$score_charlson > 0))
+```
+
+```{r limpiar}
+rm(list = ls()); gc()
+```

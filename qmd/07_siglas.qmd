@@ -1,0 +1,43 @@
+---
+title: "Test ciecl: siglas"
+format: html
+execute:
+  warning: false
+---
+
+```{r setup}
+rm(list = ls()); gc()
+library(data.table)
+library(ciecl)
+```
+
+## siglas
+
+Siglas medicas (IAM, DM2)
+
+```{r cargar}
+dt <- fread("../data/output/07_siglas.csv")
+cat("Filas:", nrow(dt), "| Cols:", ncol(dt))
+```
+
+```{r muestra}
+head(dt, 10)
+```
+
+```{r tipos_error}
+table(dt$tipo_error)
+```
+
+```{r test_ciecl}
+muestra <- dt$codigo_cie10[1:5]
+muestra <- muestra[!is.na(muestra) & nchar(trimws(muestra)) > 0]
+result <- if (length(muestra) > 0) {
+  cie_search(muestra[1])
+} else NULL
+if (!is.null(result) && nrow(result) > 0) print(head(result[, c("codigo", "descripcion")], 3))
+```
+
+```{r limpiar}
+rm(list = ls()); gc()
+```
+

@@ -1,0 +1,24 @@
+# Local Claude config
+agents.md
+skills.md
+
+# Data
+data/output/*.csv
+*.parquet
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+CLAUDE.md

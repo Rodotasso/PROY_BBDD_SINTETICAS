@@ -1,0 +1,42 @@
+---
+title: "Test ciecl: Comorbilidades Charlson"
+format: html
+execute:
+  warning: false
+---
+
+```{r setup}
+rm(list = ls()); gc()
+library(ciecl)
+```
+
+## Indice de Charlson
+
+Base sintetica con 500 pacientes, cada uno con 2-6 codigos CIE-10 de categorias Charlson.
+
+```{r cargar}
+df <- read.csv("../data/output/15_comorbid_charlson.csv")
+cat("Filas:", nrow(df), "| Pacientes:", length(unique(df$id)))
+```
+
+```{r muestra}
+head(df, 15)
+```
+
+```{r test_charlson}
+result <- cie_comorbid(df, id = "id", code = "diag", map = "charlson")
+cat("Pacientes procesados:", nrow(result), "\n")
+cat("Score Charlson - Min:", min(result$score_charlson_charlson), "Max:", max(result$score_charlson_charlson), "Mean:", round(mean(result$score_charlson_charlson), 2))
+```
+
+```{r distribucion}
+table(result$score_charlson)
+```
+
+```{r detalle}
+head(result[order(-result$score_charlson), ], 10)
+```
+
+```{r limpiar}
+rm(list = ls()); gc()
+```

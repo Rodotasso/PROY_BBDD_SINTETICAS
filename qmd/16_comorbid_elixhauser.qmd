@@ -1,0 +1,44 @@
+---
+title: "Test ciecl: Comorbilidades Elixhauser"
+format: html
+execute:
+  warning: false
+---
+
+```{r setup}
+rm(list = ls()); gc()
+library(ciecl)
+```
+
+## Indice de Elixhauser
+
+Base sintetica con 500 pacientes, cada uno con 3-10 codigos CIE-10 incluyendo categorias Elixhauser.
+
+```{r cargar}
+df <- read.csv("../data/output/16_comorbid_elixhauser.csv")
+cat("Filas:", nrow(df), "| Pacientes:", length(unique(df$id)))
+```
+
+```{r muestra}
+head(df, 15)
+```
+
+```{r test_elixhauser}
+result <- cie_comorbid(df, id = "id", code = "diag", map = "elixhauser")
+n_cats <- rowSums(result[, -1])
+cat("Pacientes procesados:", nrow(result), "\n")
+cat("Categorias Elixhauser - Min:", min(n_cats), "Max:", max(n_cats), "Mean:", round(mean(n_cats), 2))
+```
+
+```{r distribucion}
+hist(n_cats, main = "Distribucion Categorias Elixhauser", xlab = "Num Categorias", col = "steelblue")
+```
+
+```{r detalle}
+result$n_categorias <- n_cats
+head(result[order(-result$n_categorias), c("id", "n_categorias")], 10)
+```
+
+```{r limpiar}
+rm(list = ls()); gc()
+```
